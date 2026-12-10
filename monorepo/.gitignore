@@ -1,0 +1,65 @@
+# ==============================================================================
+# Rust / Cargo
+# ==============================================================================
+/target/
+**/*.rs.bk
+*.pdb
+# Keep Cargo.lock committed for binary crates; uncomment if library-only:
+# Cargo.lock
+
+# ==============================================================================
+# Android / Gradle / Kotlin
+# ==============================================================================
+android-client/.gradle/
+android-client/build/
+android-client/app/build/
+android-client/local.properties
+android-client/captures/
+android-client/.cxx/
+android-client/.externalNativeBuild/
+android-client/**/*.apk
+android-client/**/*.ap_
+android-client/**/*.aab
+android-client/**/*.dex
+android-client/**/*.class
+android-client/**/*.jks
+android-client/**/*.keystore
+
+# Generated UniFFI native libraries & Kotlin bindings
+android-client/app/src/main/jniLibs/
+android-client/app/src/main/java/uniffi/
+android-client/app/src/main/java/com/victoryatsea/uniffi/generated/
+
+# ==============================================================================
+# Assets (Large optional overrides & raw DCC source files)
+# ==============================================================================
+assets/raw/
+*.blend1
+*.blend2
+*.tmp
+
+# ==============================================================================
+# IDEs & Editors
+# ==============================================================================
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# ==============================================================================
+# Operating System Files
+# ==============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================================================================
+# Environment & Local Secrets
+# ==============================================================================
+.env
+.env.local
+*.log

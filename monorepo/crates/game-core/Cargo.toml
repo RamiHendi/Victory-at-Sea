@@ -1,0 +1,15 @@
+[package]
+name = "game-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure Rust transport-agnostic rules engine, 2-shot peg state machine, 3-tier AI, and network protocol for Battleship: Victory at Sea."
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+bincode = { workspace = true }
+thiserror = { workspace = true }
+rand = { workspace = true }

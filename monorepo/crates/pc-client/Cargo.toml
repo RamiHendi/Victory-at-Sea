@@ -1,0 +1,29 @@
+[package]
+name = "pc-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Battleship: Victory at Sea — Native 16:9 3D PC tabletop client built with Bevy 0.15"
+
+[[bin]]
+name = "victory-at-sea-pc"
+path = "src/main.rs"
+
+[dependencies]
+game-core = { workspace = true }
+bevy = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+bincode = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tokio = { workspace = true }
+tokio-tungstenite = { workspace = true }
+futures-util = { workspace = true }
+mdns-sd = { workspace = true }
+btleplug = { workspace = true }
+uuid = { workspace = true }

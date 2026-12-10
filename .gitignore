@@ -1,0 +1,55 @@
+# ==============================================================================
+# Node / Web Edition
+# ==============================================================================
+node_modules/
+build/
+dist/
+coverage/
+*.log
+.env*
+!.env.example
+
+# ==============================================================================
+# Rust / Cargo (monorepo)
+# ==============================================================================
+monorepo/target/
+**/*.rs.bk
+*.pdb
+
+# ==============================================================================
+# Android / Gradle / Kotlin (monorepo/android-client)
+# ==============================================================================
+monorepo/android-client/.gradle/
+monorepo/android-client/build/
+monorepo/android-client/app/build/
+monorepo/android-client/local.properties
+monorepo/android-client/captures/
+monorepo/android-client/.cxx/
+monorepo/android-client/.externalNativeBuild/
+monorepo/android-client/**/*.apk
+monorepo/android-client/**/*.ap_
+monorepo/android-client/**/*.aab
+monorepo/android-client/**/*.dex
+monorepo/android-client/**/*.class
+monorepo/android-client/**/*.jks
+monorepo/android-client/**/*.keystore
+
+# Generated UniFFI native libraries & Kotlin bindings
+monorepo/android-client/app/src/main/jniLibs/
+monorepo/android-client/app/src/main/java/uniffi/
+monorepo/android-client/app/src/main/java/com/victoryatsea/uniffi/generated/
+
+# ==============================================================================
+# IDEs & OS
+# ==============================================================================
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~

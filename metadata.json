@@ -1,0 +1,6 @@
+{
+  "name": "Battleship: Victory at Sea",
+  "description": "3D cross-platform naval tabletop strategy game with retro folding Red/Blue consoles, 2-shot ghosty-grey peg tactics, procedural ocean audio, Phase 1 Rust/Android monorepo blueprint, and a Gemini tactical advisor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
