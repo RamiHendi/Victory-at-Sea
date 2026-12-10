@@ -195,7 +195,8 @@ impl Plugin for TabletopHudPlugin {
                 Update,
                 (
                     handle_hud_button_clicks,
-                    sync_hud_visuals,
+                    sync_hud_top_bar,
+                    sync_hud_bottom_dock,
                     tick_ship_hit_banner,
                 ),
             );
@@ -619,25 +620,95 @@ fn handle_hud_button_clicks(
 }
 
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-fn sync_hud_visuals(
+fn sync_hud_top_bar(
     vm: Res<HudViewModel>,
     rig: Res<TabletopCameraRig>,
     audio: Res<NavalAudioBank>,
     net: Res<NetworkBridge>,
-    mut header_q: Query<&mut Text, (With<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<GameModeBtnText>, Without<AiDiffBtnText>, Without<LightingBtnText>, Without<MuteBtnText>, Without<NetStatusText>, Without<OrientationBtnText>, Without<StartBattleBtnText>, Without<PegCounterText>)>,
-    mut color_q: Query<&mut Text, (With<ConsoleColorBtnText>, Without<HeaderStatusText>, Without<GameModeBtnText>, Without<AiDiffBtnText>, Without<LightingBtnText>, Without<MuteBtnText>, Without<NetStatusText>, Without<OrientationBtnText>, Without<StartBattleBtnText>, Without<PegCounterText>)>,
-    mut mode_q: Query<&mut Text, (With<GameModeBtnText>, Without<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<AiDiffBtnText>, Without<LightingBtnText>, Without<MuteBtnText>, Without<NetStatusText>, Without<OrientationBtnText>, Without<StartBattleBtnText>, Without<PegCounterText>)>,
-    mut ai_q: Query<&mut Text, (With<AiDiffBtnText>, Without<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<GameModeBtnText>, Without<LightingBtnText>, Without<MuteBtnText>, Without<NetStatusText>, Without<OrientationBtnText>, Without<StartBattleBtnText>, Without<PegCounterText>)>,
-    mut light_q: Query<&mut Text, (With<LightingBtnText>, Without<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<GameModeBtnText>, Without<AiDiffBtnText>, Without<MuteBtnText>, Without<NetStatusText>, Without<OrientationBtnText>, Without<StartBattleBtnText>, Without<PegCounterText>)>,
-    mut mute_q: Query<&mut Text, (With<MuteBtnText>, Without<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<GameModeBtnText>, Without<AiDiffBtnText>, Without<LightingBtnText>, Without<NetStatusText>, Without<OrientationBtnText>, Without<StartBattleBtnText>, Without<PegCounterText>)>,
-    mut net_q: Query<&mut Text, (With<NetStatusText>, Without<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<GameModeBtnText>, Without<AiDiffBtnText>, Without<LightingBtnText>, Without<MuteBtnText>, Without<OrientationBtnText>, Without<StartBattleBtnText>, Without<PegCounterText>)>,
-    mut orient_q: Query<&mut Text, (With<OrientationBtnText>, Without<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<GameModeBtnText>, Without<AiDiffBtnText>, Without<LightingBtnText>, Without<MuteBtnText>, Without<NetStatusText>, Without<StartBattleBtnText>, Without<PegCounterText>)>,
-    mut start_q: Query<&mut Text, (With<StartBattleBtnText>, Without<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<GameModeBtnText>, Without<AiDiffBtnText>, Without<LightingBtnText>, Without<MuteBtnText>, Without<NetStatusText>, Without<OrientationBtnText>, Without<PegCounterText>)>,
-    mut peg_q: Query<&mut Text, (With<PegCounterText>, Without<HeaderStatusText>, Without<ConsoleColorBtnText>, Without<GameModeBtnText>, Without<AiDiffBtnText>, Without<LightingBtnText>, Without<MuteBtnText>, Without<NetStatusText>, Without<OrientationBtnText>, Without<StartBattleBtnText>)>,
-    mut setup_dock_q: Query<&mut Visibility, (With<SetupDockRoot>, Without<BattleDockRoot>)>,
-    mut battle_dock_q: Query<&mut Visibility, (With<BattleDockRoot>, Without<SetupDockRoot>)>,
-    mut confirm_btn_q: Query<&mut BackgroundColor, (With<ConfirmTurnBtn>, Without<ShipCardVisual>)>,
-    mut ship_cards_q: Query<(&ShipCardVisual, &mut BorderColor, &mut BackgroundColor), Without<ConfirmTurnBtn>>,
+    mut header_q: Query<
+        &mut Text,
+        (
+            With<HeaderStatusText>,
+            Without<ConsoleColorBtnText>,
+            Without<GameModeBtnText>,
+            Without<AiDiffBtnText>,
+            Without<LightingBtnText>,
+            Without<MuteBtnText>,
+            Without<NetStatusText>,
+        ),
+    >,
+    mut color_q: Query<
+        &mut Text,
+        (
+            With<ConsoleColorBtnText>,
+            Without<HeaderStatusText>,
+            Without<GameModeBtnText>,
+            Without<AiDiffBtnText>,
+            Without<LightingBtnText>,
+            Without<MuteBtnText>,
+            Without<NetStatusText>,
+        ),
+    >,
+    mut mode_q: Query<
+        &mut Text,
+        (
+            With<GameModeBtnText>,
+            Without<HeaderStatusText>,
+            Without<ConsoleColorBtnText>,
+            Without<AiDiffBtnText>,
+            Without<LightingBtnText>,
+            Without<MuteBtnText>,
+            Without<NetStatusText>,
+        ),
+    >,
+    mut ai_q: Query<
+        &mut Text,
+        (
+            With<AiDiffBtnText>,
+            Without<HeaderStatusText>,
+            Without<ConsoleColorBtnText>,
+            Without<GameModeBtnText>,
+            Without<LightingBtnText>,
+            Without<MuteBtnText>,
+            Without<NetStatusText>,
+        ),
+    >,
+    mut light_q: Query<
+        &mut Text,
+        (
+            With<LightingBtnText>,
+            Without<HeaderStatusText>,
+            Without<ConsoleColorBtnText>,
+            Without<GameModeBtnText>,
+            Without<AiDiffBtnText>,
+            Without<MuteBtnText>,
+            Without<NetStatusText>,
+        ),
+    >,
+    mut mute_q: Query<
+        &mut Text,
+        (
+            With<MuteBtnText>,
+            Without<HeaderStatusText>,
+            Without<ConsoleColorBtnText>,
+            Without<GameModeBtnText>,
+            Without<AiDiffBtnText>,
+            Without<LightingBtnText>,
+            Without<NetStatusText>,
+        ),
+    >,
+    mut net_q: Query<
+        &mut Text,
+        (
+            With<NetStatusText>,
+            Without<HeaderStatusText>,
+            Without<ConsoleColorBtnText>,
+            Without<GameModeBtnText>,
+            Without<AiDiffBtnText>,
+            Without<LightingBtnText>,
+            Without<MuteBtnText>,
+        ),
+    >,
 ) {
     if let Ok(mut t) = header_q.get_single_mut() {
         t.0 = format!("TURN {} · {}", vm.turn_number, vm.status_banner);
@@ -678,7 +749,43 @@ fn sync_hud_visuals(
             net.status_text.clone()
         };
     }
+}
 
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn sync_hud_bottom_dock(
+    vm: Res<HudViewModel>,
+    mut orient_q: Query<
+        &mut Text,
+        (
+            With<OrientationBtnText>,
+            Without<StartBattleBtnText>,
+            Without<PegCounterText>,
+        ),
+    >,
+    mut start_q: Query<
+        &mut Text,
+        (
+            With<StartBattleBtnText>,
+            Without<OrientationBtnText>,
+            Without<PegCounterText>,
+        ),
+    >,
+    mut peg_q: Query<
+        &mut Text,
+        (
+            With<PegCounterText>,
+            Without<OrientationBtnText>,
+            Without<StartBattleBtnText>,
+        ),
+    >,
+    mut setup_dock_q: Query<&mut Visibility, (With<SetupDockRoot>, Without<BattleDockRoot>)>,
+    mut battle_dock_q: Query<&mut Visibility, (With<BattleDockRoot>, Without<SetupDockRoot>)>,
+    mut confirm_btn_q: Query<&mut BackgroundColor, (With<ConfirmTurnBtn>, Without<ShipCardVisual>)>,
+    mut ship_cards_q: Query<
+        (&ShipCardVisual, &mut BorderColor, &mut BackgroundColor),
+        Without<ConfirmTurnBtn>,
+    >,
+) {
     if let Ok(mut vis) = setup_dock_q.get_single_mut() {
         *vis = if vm.phase == GamePhase::FleetPlacement {
             Visibility::Visible

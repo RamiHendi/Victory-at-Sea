@@ -373,7 +373,8 @@ fn step_impact_particles(
         }
 
         let t = (p.age / p.lifetime).clamp(0.0, 1.0);
-        p.velocity += p.gravity * dt;
+        let gravity = p.gravity;
+        p.velocity += gravity * dt;
         transform.translation += p.velocity * dt;
 
         // Smooth ease-out scaling with crisp fade-out shrink near tail end

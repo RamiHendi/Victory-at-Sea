@@ -280,11 +280,12 @@ fn handle_hud_and_keyboard_actions(
             HudActionEvent::StartBattle => {
                 if session.staged_ships.len() == TOTAL_FLEET_SHIPS {
                     let placements = session.staged_ships.clone();
+                    let local_player = session.local_player;
                     if session.is_multiplayer {
                         let _ = net.send(ClientMessage::SubmitFleet { placements });
                     } else if session
                         .match_state
-                        .submit_fleet(session.local_player, placements)
+                        .submit_fleet(local_player, placements)
                         .is_ok()
                     {
                         session.scene_dirty = true;
@@ -292,20 +293,17 @@ fn handle_hud_and_keyboard_actions(
                 }
             }
             HudActionEvent::ConfirmEndTurn => {
-                if session.is_resolving()
-                    || !session.match_state.can_confirm_turn(session.local_player)
-                {
+                let local_player = session.local_player;
+                if session.is_resolving() || !session.match_state.can_confirm_turn(local_player) {
                     continue;
                 }
                 if session.is_multiplayer {
                     let targets = session.match_state.pending_pegs.clone();
                     let _ = net.send(ClientMessage::CommitTurnVolley { targets });
-                } else if let Ok(resolution) =
-                    session.match_state.confirm_turn(session.local_player)
-                {
+                } else if let Ok(resolution) = session.match_state.confirm_turn(local_player) {
                     trigger_resolution_feedback(
                         &resolution,
-                        session.local_player,
+                        local_player,
                         &mut sfx_writer,
                         &mut burst_writer,
                         &mut banner,
@@ -432,12 +430,13 @@ fn handle_pointer_picking_and_clicks(
                 session.scene_dirty = true;
             }
 
-            // Click upright radar cell to place or undo a translucent ghosty-grey peg (0/2 -> 2/2)
+            // Click upright radar cell to place or undo a translucent ghosty-grey peg
             if mouse.just_pressed(MouseButton::Left) {
                 if let Some(coord) = hovered {
+                    let local_player = session.local_player;
                     if session
                         .match_state
-                        .toggle_pending_peg(session.local_player, coord)
+                        .toggle_pending_peg(local_player, coord)
                         .is_ok()
                     {
                         sfx_writer.send(PlayNavalSfxEvent {

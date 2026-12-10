@@ -75,8 +75,13 @@ jobs:
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
-      - name: Install cargo-ndk (prebuilt binary)
-        uses: taiki-e/install-action@cargo-ndk
+      - name: Install cargo-binstall
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-binstall
+
+      - name: Install cargo-ndk
+        run: cargo binstall --no-confirm cargo-ndk || cargo install --locked cargo-ndk
 
       - name: Cache Cargo registry & target
         uses: Swatinem/rust-cache@v2

@@ -21,6 +21,7 @@ pub type OutboundTx = mpsc::UnboundedSender<ServerMessage>;
 
 #[derive(Debug, Clone)]
 pub struct ConnectedPeer {
+    #[allow(dead_code)]
     pub player_id: PlayerId,
     pub player_name: String,
     pub tx: OutboundTx,
@@ -28,6 +29,7 @@ pub struct ConnectedPeer {
 
 #[derive(Debug)]
 pub struct Room {
+    #[allow(dead_code)]
     pub code: String,
     pub match_state: MatchState,
     pub player_one: Option<ConnectedPeer>,
