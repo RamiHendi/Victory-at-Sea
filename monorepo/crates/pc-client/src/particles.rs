@@ -1,6 +1,6 @@
 use crate::camera::TabletopCameraRig;
 use bevy::prelude::*;
-use rand::Rng;
+use rand::{Rng, RngExt};
 use std::f32::consts::{FRAC_PI_2, TAU};
 
 /// Event triggering a surface- and view-oriented 3D impact burst (splash or explosion).
@@ -12,7 +12,7 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 ///     rings flush to the tilted radar panel.
 ///   * On the lower ocean grid: `surface_quat = Quat::from_rotation_x(-FRAC_PI_2)` so local `+Z`
 ///     maps to world `+Y` and bursts shoot straight upward with rings flat on the ocean deck.
-#[derive(Event, Debug, Clone, Copy)]
+#[derive(Message, Debug, Clone, Copy)]
 pub struct SpawnImpactBurstEvent {
     pub world_pos: Vec3,
     pub surface_quat: Quat,
@@ -66,7 +66,7 @@ pub struct ImpactParticlesPlugin;
 
 impl Plugin for ImpactParticlesPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<SpawnImpactBurstEvent>()
+        app.add_message::<SpawnImpactBurstEvent>()
             .init_resource::<PendingBurstQueue>()
             .add_systems(Startup, init_particle_assets)
             .add_systems(
@@ -145,7 +145,7 @@ fn init_particle_assets(
 }
 
 fn enqueue_impact_bursts(
-    mut reader: EventReader<SpawnImpactBurstEvent>,
+    mut reader: MessageReader<SpawnImpactBurstEvent>,
     mut queue: ResMut<PendingBurstQueue>,
 ) {
     for ev in reader.read() {
@@ -161,7 +161,7 @@ fn spawn_ready_impact_bursts(
     mut queue: ResMut<PendingBurstQueue>,
 ) {
     let dt = time.delta_secs();
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     let mut idx = 0;
 
     while idx < queue.items.len() {
@@ -252,22 +252,22 @@ fn spawn_oriented_burst<R: Rng>(
         // 3. Outward-erupting fiery embers & ordnance shrapnel
         let ember_count = if ev.is_sunk { 34 } else { 22 };
         for _ in 0..ember_count {
-            let angle = rng.gen_range(0.0..TAU);
+            let angle = rng.random_range(0.0..TAU);
             let radial = tangent_u * angle.cos() + tangent_v * angle.sin();
-            let speed_out = rng.gen_range(1.6..4.4) * scale_mult;
-            let speed_tan = rng.gen_range(0.7..2.6) * scale_mult;
+            let speed_out = rng.random_range(1.6..4.4) * scale_mult;
+            let speed_tan = rng.random_range(0.7..2.6) * scale_mult;
 
             commands.spawn((
                 Mesh3d(assets.sphere.clone()),
                 MeshMaterial3d(assets.ember_mat.clone()),
                 Transform::from_translation(ev.world_pos + normal * 0.08)
-                    .with_scale(Vec3::splat(rng.gen_range(0.32..0.68))),
+                    .with_scale(Vec3::splat(rng.random_range(0.32..0.68))),
                 ImpactParticle {
                     kind: ParticleKind::Ember,
                     velocity: normal * speed_out + radial * speed_tan,
                     gravity: recoil_gravity,
                     age: 0.0,
-                    lifetime: rng.gen_range(0.42..0.88),
+                    lifetime: rng.random_range(0.42..0.88),
                     start_scale: Vec3::splat(0.55),
                     end_scale: Vec3::splat(0.05),
                 },
@@ -277,7 +277,7 @@ fn spawn_oriented_burst<R: Rng>(
         // 4. Billowing dark smoke plumes rising along surface normal
         let smoke_count = if ev.is_sunk { 16 } else { 10 };
         for _ in 0..smoke_count {
-            let angle = rng.gen_range(0.0..TAU);
+            let angle = rng.random_range(0.0..TAU);
             let radial = tangent_u * angle.cos() + tangent_v * angle.sin();
             commands.spawn((
                 Mesh3d(assets.sphere.clone()),
@@ -286,10 +286,10 @@ fn spawn_oriented_burst<R: Rng>(
                     .with_scale(Vec3::splat(0.55)),
                 ImpactParticle {
                     kind: ParticleKind::Smoke,
-                    velocity: normal * rng.gen_range(0.9..2.1) + radial * rng.gen_range(0.2..0.9),
+                    velocity: normal * rng.random_range(0.9..2.1) + radial * rng.random_range(0.2..0.9),
                     gravity: Vec3::ZERO,
                     age: 0.0,
-                    lifetime: rng.gen_range(0.75..1.35),
+                    lifetime: rng.random_range(0.75..1.35),
                     start_scale: Vec3::splat(0.55),
                     end_scale: Vec3::splat(1.95 * scale_mult),
                 },
@@ -334,22 +334,22 @@ fn spawn_oriented_burst<R: Rng>(
         }
 
         for _ in 0..24 {
-            let angle = rng.gen_range(0.0..TAU);
+            let angle = rng.random_range(0.0..TAU);
             let radial = tangent_u * angle.cos() + tangent_v * angle.sin();
-            let speed_out = rng.gen_range(1.7..3.9);
-            let speed_tan = rng.gen_range(0.45..1.85);
+            let speed_out = rng.random_range(1.7..3.9);
+            let speed_tan = rng.random_range(0.45..1.85);
 
             commands.spawn((
                 Mesh3d(assets.sphere.clone()),
                 MeshMaterial3d(assets.water_drop_mat.clone()),
                 Transform::from_translation(ev.world_pos + normal * 0.08)
-                    .with_scale(Vec3::splat(rng.gen_range(0.28..0.52))),
+                    .with_scale(Vec3::splat(rng.random_range(0.28..0.52))),
                 ImpactParticle {
                     kind: ParticleKind::WaterDrop,
                     velocity: normal * speed_out + radial * speed_tan,
                     gravity: recoil_gravity * 1.15,
                     age: 0.0,
-                    lifetime: rng.gen_range(0.45..0.85),
+                    lifetime: rng.random_range(0.45..0.85),
                     start_scale: Vec3::splat(0.44),
                     end_scale: Vec3::splat(0.06),
                 },

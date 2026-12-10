@@ -1,6 +1,6 @@
 //! # `uniffi-bridge` — Battleship: Victory at Sea (`1.0.0-beta`)
 //!
-//! Thread-safe UniFFI 0.28 proc-macro FFI bridge exposing `game-core` rules,
+//! Thread-safe UniFFI 0.33 proc-macro FFI bridge exposing `game-core` rules,
 //! empty-board fleet staging with live rotation, 2-shot ghosty-grey peg placement/undo,
 //! delayed `TurnResolution`, 3-tier AI, and wire framing helpers to the 9:16 portrait
 //! Kotlin/Android client.
@@ -463,7 +463,7 @@ impl GameSession {
         let color: PlayerColor = player_color.into();
         let mode: GameMode = game_mode.into();
         let mut match_state = MatchState::with_colors_and_mode(color, color.opposite(), mode);
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let ai_fleet = Board::generate_random_fleet(&mut rng);
         let _ = match_state.submit_fleet(PlayerId::PlayerTwo, ai_fleet);
 
@@ -574,7 +574,7 @@ impl GameSession {
 
     pub fn auto_place_player_fleet(&self) -> Result<Vec<FfiShipPlacement>, FfiBridgeError> {
         let mut guard = self.inner.lock().map_err(|_| FfiBridgeError::LockPoisoned)?;
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let fleet = Board::generate_random_fleet(&mut rng);
         guard.staged_ships = fleet.clone();
         Ok(fleet.into_iter().map(Into::into).collect())
@@ -660,7 +660,7 @@ impl GameSession {
         let ai_player = guard.local_player.opponent();
         let difficulty = guard.ai_difficulty;
         let game_mode = guard.match_state.game_mode;
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let volley = AiEngine::select_volley_for_mode(
             guard.match_state.board(guard.local_player),
             difficulty,

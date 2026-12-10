@@ -63,7 +63,7 @@ impl ShipHitBannerState {
 }
 
 /// High-level UI actions emitted by HUD buttons and handled by the main session controller.
-#[derive(Event, Debug, Clone, Copy)]
+#[derive(Message, Debug, Clone, Copy)]
 pub enum HudActionEvent {
     SelectShip(ShipType),
     ToggleOrientation,
@@ -188,7 +188,7 @@ pub struct TabletopHudPlugin;
 
 impl Plugin for TabletopHudPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<HudActionEvent>()
+        app.add_message::<HudActionEvent>()
             .init_resource::<ShipHitBannerState>()
             .init_resource::<HudViewModel>()
             .add_systems(Startup, spawn_hud_layout)
@@ -216,7 +216,7 @@ fn spawn_hud_layout(mut commands: Commands) {
                 padding: UiRect::all(Val::Px(14.0)),
                 ..default()
             },
-            PickingBehavior::IGNORE,
+            Pickable::IGNORE,
         ))
         .with_children(|root| {
             // === TOP TACTICAL BAR (16:9 widescreen) ===
@@ -228,11 +228,11 @@ fn spawn_hud_layout(mut commands: Commands) {
                     align_items: AlignItems::Center,
                     padding: UiRect::axes(Val::Px(14.0), Val::Px(8.0)),
                     border: UiRect::all(Val::Px(1.0)),
+                    border_radius: BorderRadius::all(Val::Px(10.0)),
                     ..default()
                 },
                 BackgroundColor(Color::srgba(0.04, 0.08, 0.14, 0.88)),
-                BorderColor(Color::srgba(0.32, 0.48, 0.68, 0.45)),
-                BorderRadius::all(Val::Px(10.0)),
+                BorderColor::all(Color::srgba(0.32, 0.48, 0.68, 0.45)),
             ))
             .with_children(|bar| {
                 // Brand + Match Status
@@ -316,11 +316,11 @@ fn spawn_hud_layout(mut commands: Commands) {
                     align_items: AlignItems::Center,
                     padding: UiRect::axes(Val::Px(28.0), Val::Px(14.0)),
                     border: UiRect::all(Val::Px(2.0)),
+                    border_radius: BorderRadius::all(Val::Px(12.0)),
                     ..default()
                 },
                 BackgroundColor(Color::srgba(0.16, 0.03, 0.04, 0.92)),
-                BorderColor(Color::srgba(0.96, 0.34, 0.22, 0.95)),
-                BorderRadius::all(Val::Px(12.0)),
+                BorderColor::all(Color::srgba(0.96, 0.34, 0.22, 0.95)),
                 Visibility::Hidden,
             ))
             .with_children(|overlay| {
@@ -376,11 +376,11 @@ fn spawn_hud_layout(mut commands: Commands) {
                             row_gap: Val::Px(6.0),
                             padding: UiRect::axes(Val::Px(12.0), Val::Px(8.0)),
                             border: UiRect::all(Val::Px(1.0)),
+                            border_radius: BorderRadius::all(Val::Px(10.0)),
                             ..default()
                         },
                         BackgroundColor(Color::srgba(0.05, 0.09, 0.16, 0.90)),
-                        BorderColor(Color::srgba(0.32, 0.50, 0.72, 0.55)),
-                        BorderRadius::all(Val::Px(10.0)),
+                        BorderColor::all(Color::srgba(0.32, 0.50, 0.72, 0.55)),
                     ))
                     .with_children(|dock| {
                         // Top Row: Horizontal selectable ship piece cards
@@ -403,11 +403,11 @@ fn spawn_hud_layout(mut commands: Commands) {
                                             row_gap: Val::Px(4.0),
                                             padding: UiRect::axes(Val::Px(10.0), Val::Px(6.0)),
                                             border: UiRect::all(Val::Px(1.5)),
+                                            border_radius: BorderRadius::all(Val::Px(8.0)),
                                             ..default()
                                         },
                                         BackgroundColor(Color::srgba(0.08, 0.14, 0.24, 0.95)),
-                                        BorderColor(Color::srgba(0.28, 0.42, 0.62, 0.6)),
-                                        BorderRadius::all(Val::Px(8.0)),
+                                        BorderColor::all(Color::srgba(0.28, 0.42, 0.62, 0.6)),
                                     ))
                                     .with_children(|card| {
                                         // Miniature segmented hull piece preview
@@ -422,10 +422,10 @@ fn spawn_hud_layout(mut commands: Commands) {
                                                     Node {
                                                         width: Val::Px(11.0),
                                                         height: Val::Px(6.0),
+                                                        border_radius: BorderRadius::all(Val::Px(2.0)),
                                                         ..default()
                                                     },
                                                     BackgroundColor(Color::srgb(0.68, 0.76, 0.86)),
-                                                    BorderRadius::all(Val::Px(2.0)),
                                                 ));
                                             }
                                         });
@@ -494,11 +494,11 @@ fn spawn_hud_layout(mut commands: Commands) {
                             column_gap: Val::Px(14.0),
                             padding: UiRect::axes(Val::Px(16.0), Val::Px(9.0)),
                             border: UiRect::all(Val::Px(1.0)),
+                            border_radius: BorderRadius::all(Val::Px(10.0)),
                             ..default()
                         },
                         BackgroundColor(Color::srgba(0.05, 0.09, 0.16, 0.92)),
-                        BorderColor(Color::srgba(0.86, 0.64, 0.20, 0.65)),
-                        BorderRadius::all(Val::Px(10.0)),
+                        BorderColor::all(Color::srgba(0.86, 0.64, 0.20, 0.65)),
                         Visibility::Hidden,
                     ))
                     .with_children(|battle| {
@@ -519,11 +519,11 @@ fn spawn_hud_layout(mut commands: Commands) {
                                 Node {
                                     padding: UiRect::axes(Val::Px(18.0), Val::Px(8.0)),
                                     border: UiRect::all(Val::Px(1.5)),
+                                    border_radius: BorderRadius::all(Val::Px(8.0)),
                                     ..default()
                                 },
                                 BackgroundColor(Color::srgb(0.84, 0.48, 0.10)),
-                                BorderColor(Color::srgb(1.0, 0.80, 0.38)),
-                                BorderRadius::all(Val::Px(8.0)),
+                                BorderColor::all(Color::srgb(1.0, 0.80, 0.38)),
                             ))
                             .with_children(|btn| {
                                 btn.spawn((
@@ -541,7 +541,7 @@ fn spawn_hud_layout(mut commands: Commands) {
 }
 
 fn spawn_small_btn<M: Component>(
-    parent: &mut ChildBuilder,
+    parent: &mut ChildSpawnerCommands<'_>,
     label: &str,
     action: HudActionEvent,
     marker: Option<M>,
@@ -553,11 +553,11 @@ fn spawn_small_btn<M: Component>(
             Node {
                 padding: UiRect::axes(Val::Px(9.0), Val::Px(5.0)),
                 border: UiRect::all(Val::Px(1.0)),
+                border_radius: BorderRadius::all(Val::Px(6.0)),
                 ..default()
             },
             BackgroundColor(Color::srgba(0.11, 0.18, 0.29, 0.95)),
-            BorderColor(Color::srgba(0.35, 0.50, 0.70, 0.55)),
-            BorderRadius::all(Val::Px(6.0)),
+            BorderColor::all(Color::srgba(0.35, 0.50, 0.70, 0.55)),
         ))
         .with_children(|b| {
             let mut text_cmd = b.spawn((
@@ -575,7 +575,7 @@ fn spawn_small_btn<M: Component>(
 }
 
 fn spawn_action_btn<M: Component>(
-    parent: &mut ChildBuilder,
+    parent: &mut ChildSpawnerCommands<'_>,
     label: &str,
     action: HudActionEvent,
     bg: Color,
@@ -588,11 +588,11 @@ fn spawn_action_btn<M: Component>(
             Node {
                 padding: UiRect::axes(Val::Px(14.0), Val::Px(6.0)),
                 border: UiRect::all(Val::Px(1.0)),
+                border_radius: BorderRadius::all(Val::Px(7.0)),
                 ..default()
             },
             BackgroundColor(bg),
-            BorderColor(Color::srgba(0.75, 0.86, 0.98, 0.45)),
-            BorderRadius::all(Val::Px(7.0)),
+            BorderColor::all(Color::srgba(0.75, 0.86, 0.98, 0.45)),
         ))
         .with_children(|b| {
             let mut text_cmd = b.spawn((
@@ -611,11 +611,11 @@ fn spawn_action_btn<M: Component>(
 
 fn handle_hud_button_clicks(
     interaction_q: Query<(&Interaction, &HudButtonAction), Changed<Interaction>>,
-    mut out: EventWriter<HudActionEvent>,
+    mut out: MessageWriter<HudActionEvent>,
 ) {
     for (interaction, action) in &interaction_q {
         if *interaction == Interaction::Pressed {
-            out.send(action.0);
+            out.write(action.0);
         }
     }
 }
@@ -711,35 +711,35 @@ fn sync_hud_top_bar(
         ),
     >,
 ) {
-    if let Ok(mut t) = header_q.get_single_mut() {
+    if let Ok(mut t) = header_q.single_mut() {
         t.0 = format!("TURN {} · {}", vm.turn_number, vm.status_banner);
     }
-    if let Ok(mut t) = color_q.get_single_mut() {
+    if let Ok(mut t) = color_q.single_mut() {
         t.0 = match vm.local_color {
             PlayerColor::Blue => "Console: BLUE".to_string(),
             PlayerColor::Red => "Console: RED".to_string(),
         };
     }
-    if let Ok(mut t) = mode_q.get_single_mut() {
+    if let Ok(mut t) = mode_q.single_mut() {
         t.0 = match vm.game_mode {
             GameMode::LongBattle => "Mode: Long (1/rd)".to_string(),
             GameMode::QuickBattle => "Mode: Quick (2/rd)".to_string(),
         };
     }
-    if let Ok(mut t) = ai_q.get_single_mut() {
+    if let Ok(mut t) = ai_q.single_mut() {
         t.0 = format!("AI: {:?}", vm.ai_difficulty);
     }
-    if let Ok(mut t) = light_q.get_single_mut() {
+    if let Ok(mut t) = light_q.single_mut() {
         t.0 = format!("Light: {}", rig.lighting.label());
     }
-    if let Ok(mut t) = mute_q.get_single_mut() {
+    if let Ok(mut t) = mute_q.single_mut() {
         t.0 = if audio.muted {
             "SFX: MUTED".to_string()
         } else {
             "SFX: ON".to_string()
         };
     }
-    if let Ok(mut t) = net_q.get_single_mut() {
+    if let Ok(mut t) = net_q.single_mut() {
         let lan_count = net.discovered_lan.len();
         let bt_count = net.discovered_bt.len();
         t.0 = if lan_count > 0 {
@@ -787,14 +787,14 @@ fn sync_hud_bottom_dock(
         Without<ConfirmTurnBtn>,
     >,
 ) {
-    if let Ok(mut vis) = setup_dock_q.get_single_mut() {
+    if let Ok(mut vis) = setup_dock_q.single_mut() {
         *vis = if vm.phase == GamePhase::FleetPlacement {
             Visibility::Visible
         } else {
             Visibility::Hidden
         };
     }
-    if let Ok(mut vis) = battle_dock_q.get_single_mut() {
+    if let Ok(mut vis) = battle_dock_q.single_mut() {
         *vis = if vm.phase == GamePhase::InProgress {
             Visibility::Visible
         } else {
@@ -802,13 +802,13 @@ fn sync_hud_bottom_dock(
         };
     }
 
-    if let Ok(mut t) = orient_q.get_single_mut() {
+    if let Ok(mut t) = orient_q.single_mut() {
         t.0 = match vm.active_orientation {
             Orientation::Horizontal => "HORIZ (R)".to_string(),
             Orientation::Vertical => "VERT (R)".to_string(),
         };
     }
-    if let Ok(mut t) = start_q.get_single_mut() {
+    if let Ok(mut t) = start_q.single_mut() {
         let count = vm.staged_ships.len();
         t.0 = if count == TOTAL_FLEET_SHIPS {
             "START BATTLE".to_string()
@@ -816,7 +816,7 @@ fn sync_hud_bottom_dock(
             format!("{count}/{TOTAL_FLEET_SHIPS} PLACED")
         };
     }
-    if let Ok(mut t) = peg_q.get_single_mut() {
+    if let Ok(mut t) = peg_q.single_mut() {
         if vm.active_turn == vm.local_player && !vm.resolving_volley {
             t.0 = format!(
                 "PEGS PLACED: {} / {}  ·  CLICK RADAR TO AIM OR UNDO",
@@ -826,7 +826,7 @@ fn sync_hud_bottom_dock(
             t.0 = "OPPONENT VOLLEY IN PROGRESS · BRACE FOR IMPACT".to_string();
         }
     }
-    if let Ok(mut bg) = confirm_btn_q.get_single_mut() {
+    if let Ok(mut bg) = confirm_btn_q.single_mut() {
         bg.0 = if vm.can_confirm_turn && !vm.resolving_volley {
             Color::srgb(0.90, 0.50, 0.08)
         } else {
@@ -837,13 +837,13 @@ fn sync_hud_bottom_dock(
     for (card, mut border, mut bg) in &mut ship_cards_q {
         let is_selected = card.0 == vm.selected_ship;
         let is_placed = vm.staged_ships.iter().any(|s| s.ship_type == card.0);
-        border.0 = if is_selected {
+        *border = BorderColor::all(if is_selected {
             Color::srgb(0.98, 0.78, 0.22)
         } else if is_placed {
             Color::srgb(0.18, 0.78, 0.56)
         } else {
             Color::srgba(0.30, 0.44, 0.62, 0.55)
-        };
+        });
         bg.0 = if is_selected {
             Color::srgba(0.18, 0.26, 0.38, 0.98)
         } else if is_placed {
@@ -861,7 +861,7 @@ fn tick_ship_hit_banner(
     mut title_q: Query<&mut Text, (With<HitOverlayTitle>, Without<HitOverlaySubtitle>)>,
     mut sub_q: Query<&mut Text, (With<HitOverlaySubtitle>, Without<HitOverlayTitle>)>,
 ) {
-    let Ok((mut vis, mut bg)) = root_q.get_single_mut() else {
+    let Ok((mut vis, mut bg)) = root_q.single_mut() else {
         return;
     };
 
@@ -879,10 +879,10 @@ fn tick_ship_hit_banner(
         } else {
             Color::srgba(0.18, 0.05, 0.06, alpha)
         };
-        if let Ok(mut t) = title_q.get_single_mut() {
+        if let Ok(mut t) = title_q.single_mut() {
             t.0 = active.title.clone();
         }
-        if let Ok(mut s) = sub_q.get_single_mut() {
+        if let Ok(mut s) = sub_q.single_mut() {
             s.0 = active.subtitle.clone();
         }
     } else {

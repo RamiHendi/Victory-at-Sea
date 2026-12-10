@@ -14,7 +14,7 @@ pub enum NavalSfxKind {
     ShipSunkExplosion,
 }
 
-#[derive(Event, Debug, Clone, Copy)]
+#[derive(Message, Debug, Clone, Copy)]
 pub struct PlayNavalSfxEvent {
     pub kind: NavalSfxKind,
     pub delay_secs: f32,
@@ -42,7 +42,7 @@ pub struct NavalAudioPlugin;
 
 impl Plugin for NavalAudioPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<PlayNavalSfxEvent>()
+        app.add_message::<PlayNavalSfxEvent>()
             .init_resource::<DelayedSfxQueue>()
             .add_systems(Startup, init_naval_audio_bank)
             .add_systems(Update, (enqueue_sfx_events, drain_delayed_sfx_queue, sync_ocean_mute));
@@ -92,7 +92,7 @@ fn init_naval_audio_bank(
         AudioPlayer::new(bank.ocean_loop.clone()),
         PlaybackSettings {
             mode: PlaybackMode::Loop,
-            volume: Volume::new(0.24),
+            volume: Volume::Linear(0.24),
             ..default()
         },
     ));
@@ -101,7 +101,7 @@ fn init_naval_audio_bank(
 }
 
 fn enqueue_sfx_events(
-    mut events: EventReader<PlayNavalSfxEvent>,
+    mut events: MessageReader<PlayNavalSfxEvent>,
     mut queue: ResMut<DelayedSfxQueue>,
 ) {
     for ev in events.read() {
@@ -132,7 +132,7 @@ fn drain_delayed_sfx_queue(
                     AudioPlayer::new(handle),
                     PlaybackSettings {
                         mode: PlaybackMode::Despawn,
-                        volume: Volume::new(vol),
+                        volume: Volume::Linear(vol),
                         ..default()
                     },
                 ));
@@ -150,7 +150,7 @@ fn sync_ocean_mute(
     if !bank.is_changed() {
         return;
     }
-    if let Ok(sink) = ocean_q.get_single() {
+    if let Ok(sink) = ocean_q.single() {
         if bank.muted {
             sink.pause();
         } else {

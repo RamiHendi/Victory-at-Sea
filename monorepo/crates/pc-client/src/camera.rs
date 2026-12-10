@@ -155,9 +155,10 @@ fn spawn_camera_and_lights(mut commands: Commands, rig: Res<TabletopCameraRig>) 
         Transform::from_xyz(2.5, 8.0, -12.0).looking_at(Vec3::new(0.0, 2.0, 0.0), Vec3::Y),
     ));
 
-    commands.insert_resource(AmbientLight {
+    commands.insert_resource(GlobalAmbientLight {
         color: Color::srgb(0.86, 0.91, 0.98),
         brightness: 420.0,
+        ..default()
     });
 }
 
@@ -166,7 +167,7 @@ fn update_camera_rig(
     mut rig: ResMut<TabletopCameraRig>,
     mut camera_q: Query<&mut Transform, With<MainTabletopCamera>>,
 ) {
-    let Ok(mut transform) = camera_q.get_single_mut() else {
+    let Ok(mut transform) = camera_q.single_mut() else {
         return;
     };
 
@@ -199,7 +200,7 @@ fn update_camera_rig(
 fn apply_lighting_preset(
     rig: Res<TabletopCameraRig>,
     mut clear_color: ResMut<ClearColor>,
-    mut ambient: ResMut<AmbientLight>,
+    mut ambient: ResMut<GlobalAmbientLight>,
     mut key_q: Query<&mut DirectionalLight, (With<KeyLightTag>, Without<FillLightTag>, Without<RimLightTag>)>,
     mut fill_q: Query<&mut DirectionalLight, (With<FillLightTag>, Without<KeyLightTag>, Without<RimLightTag>)>,
     mut rim_q: Query<&mut DirectionalLight, (With<RimLightTag>, Without<KeyLightTag>, Without<FillLightTag>)>,
@@ -213,15 +214,15 @@ fn apply_lighting_preset(
             clear_color.0 = Color::srgb(0.07, 0.11, 0.17);
             ambient.color = Color::srgb(0.86, 0.91, 0.98);
             ambient.brightness = 420.0;
-            if let Ok(mut l) = key_q.get_single_mut() {
+            if let Ok(mut l) = key_q.single_mut() {
                 l.color = Color::srgb(1.0, 0.98, 0.95);
                 l.illuminance = 13_500.0;
             }
-            if let Ok(mut l) = fill_q.get_single_mut() {
+            if let Ok(mut l) = fill_q.single_mut() {
                 l.color = Color::srgb(0.82, 0.90, 1.0);
                 l.illuminance = 4_800.0;
             }
-            if let Ok(mut l) = rim_q.get_single_mut() {
+            if let Ok(mut l) = rim_q.single_mut() {
                 l.color = Color::srgb(0.76, 0.89, 1.0);
                 l.illuminance = 3_600.0;
             }
@@ -230,15 +231,15 @@ fn apply_lighting_preset(
             clear_color.0 = Color::srgb(0.04, 0.07, 0.13);
             ambient.color = Color::srgb(0.58, 0.72, 0.95);
             ambient.brightness = 310.0;
-            if let Ok(mut l) = key_q.get_single_mut() {
+            if let Ok(mut l) = key_q.single_mut() {
                 l.color = Color::srgb(0.76, 0.88, 1.0);
                 l.illuminance = 10_200.0;
             }
-            if let Ok(mut l) = fill_q.get_single_mut() {
+            if let Ok(mut l) = fill_q.single_mut() {
                 l.color = Color::srgb(0.45, 0.65, 0.98);
                 l.illuminance = 4_200.0;
             }
-            if let Ok(mut l) = rim_q.get_single_mut() {
+            if let Ok(mut l) = rim_q.single_mut() {
                 l.color = Color::srgb(0.95, 0.72, 0.45);
                 l.illuminance = 4_600.0;
             }
@@ -247,15 +248,15 @@ fn apply_lighting_preset(
             clear_color.0 = Color::srgb(0.11, 0.09, 0.10);
             ambient.color = Color::srgb(0.98, 0.85, 0.72);
             ambient.brightness = 380.0;
-            if let Ok(mut l) = key_q.get_single_mut() {
+            if let Ok(mut l) = key_q.single_mut() {
                 l.color = Color::srgb(1.0, 0.84, 0.62);
                 l.illuminance = 13_800.0;
             }
-            if let Ok(mut l) = fill_q.get_single_mut() {
+            if let Ok(mut l) = fill_q.single_mut() {
                 l.color = Color::srgb(0.70, 0.80, 0.96);
                 l.illuminance = 3_900.0;
             }
-            if let Ok(mut l) = rim_q.get_single_mut() {
+            if let Ok(mut l) = rim_q.single_mut() {
                 l.color = Color::srgb(1.0, 0.68, 0.36);
                 l.illuminance = 4_500.0;
             }

@@ -2,7 +2,7 @@ use game_core::{
     Coord, GamePhase, MatchState, PlayerColor, PlayerId, ProtocolErrorCode, ServerMessage,
     ShipPlacement,
 };
-use rand::Rng;
+use rand::RngExt;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -110,10 +110,10 @@ pub fn normalize_room_code(raw: &str) -> Option<String> {
 
 /// Generates a unique 6-character room code formatted as `XXXX-DD` (e.g., `NAVY-42`).
 fn generate_unique_code(existing: &HashMap<String, Room>) -> String {
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     for _ in 0..256 {
-        let prefix = NAUTICAL_PREFIXES[rng.gen_range(0..NAUTICAL_PREFIXES.len())];
-        let num = rng.gen_range(10..=99);
+        let prefix = NAUTICAL_PREFIXES[rng.random_range(0..NAUTICAL_PREFIXES.len())];
+        let num = rng.random_range(10..=99);
         let code = format!("{prefix}-{num}");
         if !existing.contains_key(&code) {
             return code;
@@ -124,9 +124,9 @@ fn generate_unique_code(existing: &HashMap<String, Room>) -> String {
     loop {
         let mut prefix = String::with_capacity(4);
         for _ in 0..4 {
-            prefix.push(ALPHABET[rng.gen_range(0..ALPHABET.len())] as char);
+            prefix.push(ALPHABET[rng.random_range(0..ALPHABET.len())] as char);
         }
-        let num = rng.gen_range(10..=99);
+        let num = rng.random_range(10..=99);
         let code = format!("{prefix}-{num}");
         if !existing.contains_key(&code) {
             return code;

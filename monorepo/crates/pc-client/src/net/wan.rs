@@ -111,7 +111,7 @@ where
     S::Error: std::fmt::Display,
 {
     let text = encode_json(msg).map_err(|e| e.to_string())?;
-    sink.send(Message::Text(text))
+    sink.send(Message::Text(text.into()))
         .await
         .map_err(|e| e.to_string())
 }

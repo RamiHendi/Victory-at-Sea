@@ -2,7 +2,7 @@ use crate::types::{
     Coord, GameError, Orientation, PlayerColor, PlayerId, ShipPlacement, ShipType, ShotResult,
     GRID_SIZE, TOTAL_FLEET_SHIPS,
 };
-use rand::Rng;
+use rand::{Rng, RngExt};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
@@ -120,7 +120,7 @@ impl Board {
                 let mut placed = false;
 
                 for _ in 0..250 {
-                    let orientation = if rng.gen_bool(0.5) {
+                    let orientation = if rng.random_bool(0.5) {
                         Orientation::Horizontal
                     } else {
                         Orientation::Vertical
@@ -135,8 +135,8 @@ impl Board {
                     };
 
                     let origin = Coord {
-                        row: rng.gen_range(0..=max_row),
-                        col: rng.gen_range(0..=max_col),
+                        row: rng.random_range(0..=max_row),
+                        col: rng.random_range(0..=max_col),
                     };
                     let candidate = ShipPlacement {
                         ship_type,

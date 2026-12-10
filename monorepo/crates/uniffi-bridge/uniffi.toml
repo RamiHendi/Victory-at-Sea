@@ -1,0 +1,3 @@
+[bindings.kotlin]
+package_name = "uniffi.uniffi_bridge"
+java_8_compatible = true

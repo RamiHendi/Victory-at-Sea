@@ -1,7 +1,7 @@
 use crate::board::{Board, ConfirmedCellOutcome};
 use crate::types::{AiDifficulty, Coord, GameMode, Orientation, ShipPlacement, GRID_SIZE};
 use rand::seq::SliceRandom;
-use rand::Rng;
+use rand::{Rng, RngExt};
 use std::collections::HashSet;
 
 /// 3-Tier Device AI Engine selecting 1 (Long Battle) or 2 (Quick Battle) distinct targets per turn.
@@ -215,7 +215,7 @@ impl AiEngine {
         let mut ranked: Vec<(Coord, f64)> = available
             .into_iter()
             .map(|c| {
-                let jitter: f64 = rng.gen_range(0.0..0.35);
+                let jitter: f64 = rng.random_range(0.0..0.35);
                 (c, scores[c.row as usize][c.col as usize] + jitter)
             })
             .collect();

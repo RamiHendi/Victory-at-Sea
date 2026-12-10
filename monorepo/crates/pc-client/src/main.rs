@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod asset_loader;
 mod audio;
 mod camera;
@@ -85,7 +87,7 @@ impl Default for GameSession {
 impl GameSession {
     /// Pre-places the AI opponent's 5-ship fleet automatically while leaving the player's board empty.
     fn preplace_ai_fleet(&mut self) {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let ai_fleet = Board::generate_random_fleet(&mut rng);
         let _ = self
             .match_state
@@ -195,7 +197,7 @@ fn main() {
                     "Battleship: Victory at Sea (v{}) — 16:9 Tabletop Edition",
                     game_core::VERSION
                 ),
-                resolution: WindowResolution::new(1280.0, 720.0),
+                resolution: WindowResolution::new(1280, 720),
                 present_mode: PresentMode::AutoVsync,
                 resizable: true,
                 ..default()
@@ -232,13 +234,13 @@ fn main() {
 #[allow(clippy::too_many_arguments)]
 fn handle_hud_and_keyboard_actions(
     keys: Res<ButtonInput<KeyCode>>,
-    mut hud_events: EventReader<HudActionEvent>,
+    mut hud_events: MessageReader<HudActionEvent>,
     mut session: ResMut<GameSession>,
     mut rig: ResMut<TabletopCameraRig>,
     mut audio: ResMut<NavalAudioBank>,
     mut net: ResMut<NetworkBridge>,
-    mut sfx_writer: EventWriter<PlayNavalSfxEvent>,
-    mut burst_writer: EventWriter<SpawnImpactBurstEvent>,
+    mut sfx_writer: MessageWriter<PlayNavalSfxEvent>,
+    mut burst_writer: MessageWriter<SpawnImpactBurstEvent>,
     mut banner: ResMut<ShipHitBannerState>,
 ) {
     let mut actions: Vec<HudActionEvent> = hud_events.read().copied().collect();
@@ -273,7 +275,7 @@ fn handle_hud_and_keyboard_actions(
                 session.scene_dirty = true;
             }
             HudActionEvent::AutoPlaceFleet => {
-                let mut rng = rand::thread_rng();
+                let mut rng = rand::rng();
                 session.staged_ships = Board::generate_random_fleet(&mut rng);
                 session.scene_dirty = true;
             }
@@ -370,15 +372,15 @@ fn handle_pointer_picking_and_clicks(
     mouse: Res<ButtonInput<MouseButton>>,
     camera_q: Query<(&Camera, &GlobalTransform), With<MainTabletopCamera>>,
     mut session: ResMut<GameSession>,
-    mut sfx_writer: EventWriter<PlayNavalSfxEvent>,
+    mut sfx_writer: MessageWriter<PlayNavalSfxEvent>,
 ) {
-    let Ok(window) = windows.get_single() else {
+    let Ok(window) = windows.single() else {
         return;
     };
     let Some(cursor_pos) = window.cursor_position() else {
         return;
     };
-    let Ok((camera, cam_tf)) = camera_q.get_single() else {
+    let Ok((camera, cam_tf)) = camera_q.single() else {
         return;
     };
     let Ok(ray) = camera.viewport_to_world(cam_tf, cursor_pos) else {
@@ -409,7 +411,7 @@ fn handle_pointer_picking_and_clicks(
                         orientation: session.active_orientation,
                     };
                     if session.upsert_ship(placement) {
-                        sfx_writer.send(PlayNavalSfxEvent {
+                        sfx_writer.write(PlayNavalSfxEvent {
                             kind: NavalSfxKind::PegClick,
                             delay_secs: 0.0,
                         });
@@ -439,7 +441,7 @@ fn handle_pointer_picking_and_clicks(
                         .toggle_pending_peg(local_player, coord)
                         .is_ok()
                     {
-                        sfx_writer.send(PlayNavalSfxEvent {
+                        sfx_writer.write(PlayNavalSfxEvent {
                             kind: NavalSfxKind::PegClick,
                             delay_secs: 0.0,
                         });
@@ -458,8 +460,8 @@ fn handle_pointer_picking_and_clicks(
 fn step_ai_and_resolution_timers(
     time: Res<Time>,
     mut session: ResMut<GameSession>,
-    mut sfx_writer: EventWriter<PlayNavalSfxEvent>,
-    mut burst_writer: EventWriter<SpawnImpactBurstEvent>,
+    mut sfx_writer: MessageWriter<PlayNavalSfxEvent>,
+    mut burst_writer: MessageWriter<SpawnImpactBurstEvent>,
     mut banner: ResMut<ShipHitBannerState>,
 ) {
     let dt = time.delta_secs();
@@ -480,7 +482,7 @@ fn step_ai_and_resolution_timers(
         if *timer <= 0.0 {
             session.ai_think_timer = None;
             let ai_player = session.local_player.opponent();
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
             let volley = AiEngine::select_volley_for_mode(
                 session.match_state.board(session.local_player),
                 session.ai_difficulty,
@@ -515,8 +517,8 @@ fn step_ai_and_resolution_timers(
 fn poll_network_events(
     mut net: ResMut<NetworkBridge>,
     mut session: ResMut<GameSession>,
-    mut sfx_writer: EventWriter<PlayNavalSfxEvent>,
-    mut burst_writer: EventWriter<SpawnImpactBurstEvent>,
+    mut sfx_writer: MessageWriter<PlayNavalSfxEvent>,
+    mut burst_writer: MessageWriter<SpawnImpactBurstEvent>,
     mut banner: ResMut<ShipHitBannerState>,
 ) {
     for ev in net.drain_events() {
@@ -595,8 +597,8 @@ fn poll_network_events(
 fn trigger_resolution_feedback(
     resolution: &TurnResolution,
     local_player: PlayerId,
-    sfx_writer: &mut EventWriter<PlayNavalSfxEvent>,
-    burst_writer: &mut EventWriter<SpawnImpactBurstEvent>,
+    sfx_writer: &mut MessageWriter<PlayNavalSfxEvent>,
+    burst_writer: &mut MessageWriter<SpawnImpactBurstEvent>,
     banner: &mut ShipHitBannerState,
 ) {
     let shooter_is_local = resolution.shooter == local_player;
@@ -614,14 +616,14 @@ fn trigger_resolution_feedback(
 
         match *result {
             ShotResult::Hit { is_sunk, .. } => {
-                burst_writer.send(SpawnImpactBurstEvent {
+                burst_writer.write(SpawnImpactBurstEvent {
                     world_pos,
                     surface_quat,
                     is_hit: true,
                     is_sunk,
                     delay_secs: delay,
                 });
-                sfx_writer.send(PlayNavalSfxEvent {
+                sfx_writer.write(PlayNavalSfxEvent {
                     kind: if is_sunk {
                         NavalSfxKind::ShipSunkExplosion
                     } else {
@@ -631,14 +633,14 @@ fn trigger_resolution_feedback(
                 });
             }
             ShotResult::Miss { .. } => {
-                burst_writer.send(SpawnImpactBurstEvent {
+                burst_writer.write(SpawnImpactBurstEvent {
                     world_pos,
                     surface_quat,
                     is_hit: false,
                     is_sunk: false,
                     delay_secs: delay,
                 });
-                sfx_writer.send(PlayNavalSfxEvent {
+                sfx_writer.write(PlayNavalSfxEvent {
                     kind: NavalSfxKind::BombWaterSplash,
                     delay_secs: delay,
                 });
@@ -687,7 +689,7 @@ fn rebuild_console_and_board_visuals(
 ) {
     if session.console_dirty {
         for e in &console_q {
-            commands.entity(e).despawn_recursive();
+            commands.entity(e).despawn();
         }
         spawn_single_console(
             &mut commands,
@@ -708,13 +710,13 @@ fn rebuild_console_and_board_visuals(
 
     // Clear ghosts, pegs, and hover ring before re-syncing
     for e in &ghost_q {
-        commands.entity(e).despawn_recursive();
+        commands.entity(e).despawn();
     }
     for e in &peg_q {
-        commands.entity(e).despawn_recursive();
+        commands.entity(e).despawn();
     }
     for e in &cursor_q {
-        commands.entity(e).despawn_recursive();
+        commands.entity(e).despawn();
     }
 
     // 1. Sync local player's warships on lower 10x10 ocean grid in-place for smooth live rotation
@@ -742,7 +744,7 @@ fn rebuild_console_and_board_visuals(
             visual.target_yaw = target_yaw;
             matched_types.insert(visual.ship_type);
         } else {
-            commands.entity(entity).despawn_recursive();
+            commands.entity(entity).despawn();
         }
     }
 

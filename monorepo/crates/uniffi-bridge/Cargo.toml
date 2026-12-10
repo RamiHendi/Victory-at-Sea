@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "UniFFI 0.28 bindings exposing Battleship: Victory at Sea game-core to Kotlin/Android"
+description = "UniFFI 0.33 bindings exposing Battleship: Victory at Sea game-core to Kotlin/Android"
 
 [lib]
 name = "uniffi_bridge"

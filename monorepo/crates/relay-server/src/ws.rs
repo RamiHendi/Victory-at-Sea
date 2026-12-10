@@ -66,8 +66,10 @@ async fn handle_socket(socket: WebSocket, registry: RoomRegistry) {
         while let Some(msg) = out_rx.recv().await {
             let format = *fmt_rx.borrow_and_update();
             let frame_result = match format {
-                WireFormat::JsonText => encode_json(&msg).map(Message::Text),
-                WireFormat::BincodeBinary => encode_bincode_frame(&msg).map(Message::Binary),
+                WireFormat::JsonText => encode_json(&msg).map(|s| Message::Text(s.into())),
+                WireFormat::BincodeBinary => {
+                    encode_bincode_frame(&msg).map(|b| Message::Binary(b.into()))
+                }
             };
 
             match frame_result {

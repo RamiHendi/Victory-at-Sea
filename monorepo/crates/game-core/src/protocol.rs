@@ -138,8 +138,8 @@ pub enum CodecError {
     #[error("json serialization error: {0}")]
     Json(#[from] serde_json::Error),
 
-    #[error("bincode serialization error: {0}")]
-    Bincode(#[from] bincode::Error),
+    #[error("binary serialization error: {0}")]
+    Bincode(#[from] postcard::Error),
 }
 
 pub fn encode_json<T: Serialize>(msg: &T) -> Result<String, CodecError> {
@@ -159,9 +159,9 @@ pub fn decode_json<'a, T: Deserialize<'a>>(raw: &'a str) -> Result<T, CodecError
     Ok(serde_json::from_str(raw)?)
 }
 
-/// Encodes a message into a 4-byte Big-Endian length-prefixed Bincode frame (LAN TCP & Bluetooth RFCOMM).
+/// Encodes a message into a 4-byte Big-Endian length-prefixed binary frame (LAN TCP & Bluetooth RFCOMM).
 pub fn encode_bincode_frame<T: Serialize>(msg: &T) -> Result<Vec<u8>, CodecError> {
-    let payload = bincode::serialize(msg)?;
+    let payload = postcard::to_allocvec(msg)?;
     if payload.len() > MAX_PACKET_BYTES {
         return Err(CodecError::FrameTooLarge {
             size: payload.len(),
@@ -173,10 +173,10 @@ pub fn encode_bincode_frame<T: Serialize>(msg: &T) -> Result<Vec<u8>, CodecError
     Ok(frame)
 }
 
-/// Decodes a Bincode payload (after the 4-byte length prefix has been read from the stream).
+/// Decodes a binary payload (after the 4-byte length prefix has been read from the stream).
 pub fn decode_bincode_payload<T: for<'de> Deserialize<'de>>(bytes: &[u8]) -> Result<T, CodecError> {
     if bytes.len() > MAX_PACKET_BYTES {
         return Err(CodecError::FrameTooLarge { size: bytes.len() });
     }
-    Ok(bincode::deserialize(bytes)?)
+    Ok(postcard::from_bytes(bytes)?)
 }
