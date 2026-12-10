@@ -28,14 +28,17 @@ import androidx.compose.ui.unit.sp
 import uniffi.uniffi_bridge.FfiGamePhase
 import uniffi.uniffi_bridge.FfiMatchSnapshot
 import uniffi.uniffi_bridge.FfiOrientation
+import uniffi.uniffi_bridge.FfiPlayerColor
 import uniffi.uniffi_bridge.FfiShipType
 
+private data class ShipDockSpec(val type: FfiShipType, val shortLabel: String, val length: Int)
+
 private val ALL_SHIPS = listOf(
-    FfiShipType.CARRIER to 5,
-    FfiShipType.BATTLESHIP to 4,
-    FfiShipType.CRUISER to 3,
-    FfiShipType.SUBMARINE to 3,
-    FfiShipType.DESTROYER to 2,
+    ShipDockSpec(FfiShipType.CARRIER, "CARR", 5),
+    ShipDockSpec(FfiShipType.BATTLESHIP, "BATT", 4),
+    ShipDockSpec(FfiShipType.CRUISER, "CRUI", 3),
+    ShipDockSpec(FfiShipType.SUBMARINE, "SUBM", 3),
+    ShipDockSpec(FfiShipType.DESTROYER, "DEST", 2),
 )
 
 /**
@@ -65,8 +68,9 @@ fun BattleHudTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
+            val colorLabel = if (snapshot.localColor == FfiPlayerColor.BLUE) "BLUE" else "RED"
             Text(
-                text = "TURN ${snapshot.turnNumber} · ${snapshot.localColor.name} CONSOLE",
+                text = "TURN ${snapshot.turnNumber} · $colorLabel CONSOLE",
                 color = Color(0xFFF5B841),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -121,7 +125,9 @@ fun BattleHudBottomDock(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
-                    for ((shipType, len) in ALL_SHIPS) {
+                    for (spec in ALL_SHIPS) {
+                        val shipType = spec.type
+                        val len = spec.length
                         val isSelected = shipType == selectedShip
                         val isPlaced = shipType in placedTypes
                         val borderColor = when {
@@ -158,7 +164,7 @@ fun BattleHudBottomDock(
                                 }
                             }
                             Text(
-                                text = "${shipType.name.take(4)} ($len)",
+                                text = "${spec.shortLabel} ($len)",
                                 color = Color.White,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,

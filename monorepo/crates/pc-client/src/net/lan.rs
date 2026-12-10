@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use crate::net::{DiscoveredLanHost, NetEvent, TransportKind};
 use game_core::protocol::MAX_PACKET_BYTES;
 use game_core::{

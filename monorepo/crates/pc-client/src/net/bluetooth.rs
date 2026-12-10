@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use crate::net::{DiscoveredBluetoothPeer, NetEvent, TransportKind};
 use btleplug::api::{Central, Manager as _, Peripheral as _, ScanFilter, WriteType};
 use btleplug::platform::Manager;

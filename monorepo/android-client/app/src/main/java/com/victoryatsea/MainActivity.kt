@@ -66,6 +66,14 @@ class MainActivity : ComponentActivity() {
 
 private enum class ActiveTransport { NONE, LAN, WAN, BLUETOOTH }
 
+private fun shipDisplayName(type: FfiShipType): String = when (type) {
+    FfiShipType.CARRIER -> "CARRIER"
+    FfiShipType.BATTLESHIP -> "BATTLESHIP"
+    FfiShipType.CRUISER -> "CRUISER"
+    FfiShipType.SUBMARINE -> "SUBMARINE"
+    FfiShipType.DESTROYER -> "DESTROYER"
+}
+
 @Composable
 private fun VictoryAtSeaApp() {
     val context = LocalContext.current
@@ -125,11 +133,12 @@ private fun VictoryAtSeaApp() {
             .maxByOrNull { if (it.isSunk) 1 else 0 }
         if (featuredHit != null && featuredHit.shipType != null) {
             val sType = featuredHit.shipType!!
+            val sName = shipDisplayName(sType)
             val title = when {
-                shooterIsLocal && featuredHit.isSunk -> "ENEMY ${sType.name} SUNK!"
-                shooterIsLocal -> "ENEMY ${sType.name} HIT!"
-                featuredHit.isSunk -> "YOUR ${sType.name} SUNK!"
-                else -> "YOUR ${sType.name} HIT!"
+                shooterIsLocal && featuredHit.isSunk -> "ENEMY $sName SUNK!"
+                shooterIsLocal -> "ENEMY $sName HIT!"
+                featuredHit.isSunk -> "YOUR $sName SUNK!"
+                else -> "YOUR $sName HIT!"
             }
             val rowChar = ('A'.code + featuredHit.coord.row.toInt()).toChar()
             val colNum = featuredHit.coord.col.toInt() + 1
@@ -221,7 +230,7 @@ private fun VictoryAtSeaApp() {
     }
 
     val statusMessage = when (snapshot.phase) {
-        FfiGamePhase.FLEET_PLACEMENT -> "Deploy ${selectedShip.name} · Rotate live, pick next ship to confirm"
+        FfiGamePhase.FLEET_PLACEMENT -> "Deploy ${shipDisplayName(selectedShip)} · Rotate live, pick next ship to confirm"
         FfiGamePhase.IN_PROGRESS -> if (snapshot.activeTurn == snapshot.localPlayer) {
             "Tap radar for ${snapshot.requiredShots} ghosty-grey ${if (snapshot.requiredShots == 1u) "peg" else "pegs"}"
         } else {

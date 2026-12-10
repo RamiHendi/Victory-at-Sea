@@ -22,6 +22,7 @@ pub const RADAR_LOCAL_CENTER: Vec3 = Vec3::new(0.0, 3.65, 0.22);
 /// Marker for the root entity of the active player's single tabletop console (Blue or Red).
 #[derive(Component)]
 pub struct ConsoleRoot {
+    #[allow(dead_code)]
     pub color: PlayerColor,
 }
 

@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 pub mod bluetooth;
 pub mod lan;
 pub mod wan;

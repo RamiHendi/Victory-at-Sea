@@ -45,15 +45,15 @@ class MeshFactory(
 
         fun lowerCellWorldPos(coord: FfiCoord): Position {
             val half = (GRID_SIZE - 1) * 0.5f
-            val x = (coord.col - half) * CELL_SIZE
-            val z = (coord.row - half) * CELL_SIZE
+            val x = (coord.col.toFloat() - half) * CELL_SIZE
+            val z = (coord.row.toFloat() - half) * CELL_SIZE
             return Position(LOWER_GRID_ORIGIN.x + x, LOWER_GRID_ORIGIN.y, LOWER_GRID_ORIGIN.z + z)
         }
 
         fun radarCellWorldPos(coord: FfiCoord): Position {
             val half = (GRID_SIZE - 1) * 0.5f
-            val localX = (coord.col - half) * CELL_SIZE
-            val localY = (half - coord.row) * CELL_SIZE
+            val localX = (coord.col.toFloat() - half) * CELL_SIZE
+            val localY = (half - coord.row.toFloat()) * CELL_SIZE
             val tiltRad = Math.toRadians(RADAR_TILT_DEG.toDouble()).toFloat()
             val ly = RADAR_LOCAL_CENTER.y + localY
             val lz = RADAR_LOCAL_CENTER.z

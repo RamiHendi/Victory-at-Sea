@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use bevy::prelude::*;
 use game_core::ShipType;
 use std::collections::HashMap;

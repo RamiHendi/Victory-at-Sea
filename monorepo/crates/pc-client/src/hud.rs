@@ -17,6 +17,7 @@ pub struct ShipHitBannerState {
 pub struct ShipHitAnnouncement {
     pub title: String,
     pub subtitle: String,
+    #[allow(dead_code)]
     pub ship_type: ShipType,
     pub is_sunk: bool,
     pub remaining_secs: f32,

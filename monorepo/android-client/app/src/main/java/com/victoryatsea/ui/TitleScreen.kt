@@ -135,9 +135,13 @@ fun TitleScreen(
 
                 Text("AI ADMIRAL DIFFICULTY", color = Color(0xFFA2BBD8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (diff in listOf(FfiAiDifficulty.EASY, FfiAiDifficulty.MEDIUM, FfiAiDifficulty.HARD)) {
+                    for ((diff, diffLabel) in listOf(
+                        FfiAiDifficulty.EASY to "EASY",
+                        FfiAiDifficulty.MEDIUM to "MEDIUM",
+                        FfiAiDifficulty.HARD to "HARD",
+                    )) {
                         ConsoleToggleChip(
-                            label = diff.name,
+                            label = diffLabel,
                             selected = selectedDifficulty == diff,
                             activeColor = Color(0xFFD98218),
                             onClick = { onSelectDifficulty(diff) },
@@ -173,13 +177,13 @@ fun TitleScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
                 ) {
-                    Text(if (showRules) "HIDE RULES" else "2-SHOT TACTICAL RULES", fontSize = 12.sp, color = Color(0xFF93B3D6))
+                    Text(if (showRules) "HIDE RULES" else "HOW TO PLAY", fontSize = 12.sp, color = Color(0xFF93B3D6))
                 }
 
                 if (showRules) {
                     Text(
                         text = "1. Deploy your 5 ships on your empty lower grid (rotate live before picking your next ship).\n" +
-                            "2. Each turn, tap 2 radar cells to place translucent ghosty-grey pegs (tap again to undo).\n" +
+                            "2. Each round, tap radar cells to place translucent ghosty-grey pegs (1 in Long Battle, 2 in Quick Battle; tap again to undo).\n" +
                             "3. Press CONFIRM / END TURN to fire and reveal Red Hits or White Misses with ordnance impacts!",
                         color = Color(0xFFC5D7EB),
                         fontSize = 12.sp,

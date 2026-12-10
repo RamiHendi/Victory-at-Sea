@@ -39,7 +39,6 @@ pub enum ProtocolErrorCode {
 /// Messages sent from a PC or Android client to a LAN host, Bluetooth peer, or WAN relay server.
 /// Note: Unconfirmed ghosty-grey pending pegs are strictly local — only finalized `CommitTurnVolley` crosses the wire.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "type", content = "payload")]
 pub enum ClientMessage {
     Hello {
         protocol_version: u16,
@@ -68,7 +67,6 @@ pub enum ClientMessage {
 
 /// Messages emitted by the authoritative host or WAN relay server back to connected clients.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "type", content = "payload")]
 pub enum ServerMessage {
     RoomCreated {
         room_code: String,
