@@ -53,3 +53,5 @@ desktop.ini
 *.swp
 *.swo
 *~
+.aistudio/
+metadata.json

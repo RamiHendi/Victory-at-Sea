@@ -487,20 +487,20 @@ export default function App() {
   return (
     <div className="w-full h-full relative bg-[#07101c] text-slate-100 overflow-hidden">
       {/* =====================================================================
-          TITLE SCREEN (Integrates attached 16:9 PC, 9:16 Mobile & Logo art)
+          TITLE SCREEN
          ===================================================================== */}
       {screen === 'title' && (
         <div className="w-full h-full relative flex items-center justify-center md:justify-start overflow-hidden">
           {/* Desktop 16:9 Artwork Backdrop */}
           <img
-            src="/assets/aistudio/PC_e3d3ca17.jpg"
+            src="/assets/artwork/backdrop-desktop.jpg"
             alt="Battleship: Victory at Sea naval fleet backdrop"
             referrerPolicy="no-referrer"
             className="hidden md:block absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
           />
           {/* Mobile 9:16 Artwork Backdrop */}
           <img
-            src="/assets/aistudio/Mobile_a30f6985.jpg"
+            src="/assets/artwork/backdrop-mobile.jpg"
             alt="Battleship: Victory at Sea portrait naval backdrop"
             referrerPolicy="no-referrer"
             className="block md:hidden absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
@@ -527,7 +527,7 @@ export default function App() {
             {/* Emblem + Edition Header */}
             <div className="flex items-center gap-3.5 pb-2 border-b border-slate-700/70">
               <img
-                src="/assets/aistudio/Logo_efaf9ccd.jpg"
+                src="/assets/artwork/emblem.jpg"
                 alt="Battleship Victory at Sea crest"
                 referrerPolicy="no-referrer"
                 className="w-14 h-14 rounded-full border-2 border-slate-500/80 object-cover shadow-lg shrink-0"
@@ -627,7 +627,7 @@ export default function App() {
               {/* Left: Crest & Turn Phase */}
               <div className="flex items-center gap-3 min-w-0">
                 <img
-                  src="/assets/aistudio/Logo_efaf9ccd.jpg"
+                  src="/assets/artwork/emblem.jpg"
                   alt="Logo"
                   referrerPolicy="no-referrer"
                   className="w-8 h-8 rounded-full border border-slate-500/80 object-cover shrink-0"
@@ -884,7 +884,7 @@ export default function App() {
               <div className="absolute inset-0 z-30 bg-black/70 flex items-center justify-center p-4">
                 <div className="naval-panel rounded-xl max-w-md w-full p-6 text-center space-y-4">
                   <img
-                    src="/assets/aistudio/Logo_efaf9ccd.jpg"
+                    src="/assets/artwork/emblem.jpg"
                     alt="Victory at Sea Emblem"
                     referrerPolicy="no-referrer"
                     className="w-16 h-16 rounded-full mx-auto border-2 border-amber-400/80 object-cover"
