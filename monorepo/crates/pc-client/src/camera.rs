@@ -195,6 +195,7 @@ fn update_camera_rig(
     transform.look_at(final_look_at, Vec3::Y);
 }
 
+#[allow(clippy::type_complexity)]
 fn apply_lighting_preset(
     rig: Res<TabletopCameraRig>,
     mut clear_color: ResMut<ClearColor>,
