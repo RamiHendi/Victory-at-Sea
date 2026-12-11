@@ -121,10 +121,25 @@ jobs:
           ls -la android-client/app/src/main/java/uniffi/uniffi_bridge/
           test -s android-client/app/src/main/java/uniffi/uniffi_bridge/uniffi_bridge.kt
 
-      - name: Setup Gradle 8.9 (no local gradlew required)
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Build 3D WebGL game bundle for Android APK
+        run: |
+          npm install
+          npm run build
+          rm -rf monorepo/android-client/app/src/main/assets
+          mkdir -p monorepo/android-client/app/src/main/assets
+          cp -r dist/* monorepo/android-client/app/src/main/assets/
+          test -s monorepo/android-client/app/src/main/assets/index.html
+          test -s monorepo/android-client/app/src/main/assets/assets/artwork/backdrop-mobile.jpg
+
+      - name: Setup Gradle (latest stable)
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "8.9"
+          gradle-version: "current"
 
       - name: Build installable Android Debug APK
         working-directory: monorepo/android-client

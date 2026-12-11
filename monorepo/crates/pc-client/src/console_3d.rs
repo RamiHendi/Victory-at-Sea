@@ -1,5 +1,6 @@
 use crate::asset_loader::ModelOverrideRegistry;
 use bevy::prelude::*;
+use bevy::world_serialization::WorldAssetRoot;
 use game_core::{Coord, Orientation, PegState, PlayerColor, ShipPlacement, ShipType, GRID_SIZE};
 use std::f32::consts::FRAC_PI_2;
 
@@ -286,7 +287,7 @@ pub fn spawn_single_console(
 
         // Optional drop-in artist GLB console override
         if let Some(custom_scene) = overrides.console_scene() {
-            parent.spawn((SceneRoot(custom_scene), Transform::default()));
+            parent.spawn((WorldAssetRoot(custom_scene), Transform::default()));
         } else {
             // Lower hinged tray housing
             parent.spawn((
@@ -474,7 +475,7 @@ pub fn spawn_sculpted_warship(
     if !is_ghost {
         if let Some(scene_handle) = overrides.ship_scene(placement.ship_type) {
             commands.entity(ship_entity).with_children(|parent| {
-                parent.spawn((SceneRoot(scene_handle), Transform::default()));
+                parent.spawn((WorldAssetRoot(scene_handle), Transform::default()));
             });
             return ship_entity;
         }

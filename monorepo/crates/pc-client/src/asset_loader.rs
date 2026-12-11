@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 use bevy::prelude::*;
+use bevy::world_serialization::WorldAsset;
 use game_core::ShipType;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -10,8 +11,8 @@ use std::path::{Path, PathBuf};
 /// Bevy warships and classic Red/Blue folding tabletop consoles with zero runtime failures.
 #[derive(Resource, Debug, Default)]
 pub struct ModelOverrideRegistry {
-    ship_scenes: HashMap<ShipType, Handle<Scene>>,
-    console_scene: Option<Handle<Scene>>,
+    ship_scenes: HashMap<ShipType, Handle<WorldAsset>>,
+    console_scene: Option<Handle<WorldAsset>>,
     assets_root: PathBuf,
 }
 
@@ -29,7 +30,7 @@ impl ModelOverrideRegistry {
                 ShipType::Destroyer => "destroyer",
             };
             if let Some(rel_path) = find_glb_or_gltf(&root, stem) {
-                let handle: Handle<Scene> = asset_server.load(format!("{rel_path}#Scene0"));
+                let handle: Handle<WorldAsset> = asset_server.load(format!("{rel_path}#Scene0"));
                 info!(ship = ?ship, path = %rel_path, "Loaded custom 3D ship model override");
                 ship_scenes.insert(ship, handle);
             }
@@ -47,11 +48,11 @@ impl ModelOverrideRegistry {
         }
     }
 
-    pub fn ship_scene(&self, ship_type: ShipType) -> Option<Handle<Scene>> {
+    pub fn ship_scene(&self, ship_type: ShipType) -> Option<Handle<WorldAsset>> {
         self.ship_scenes.get(&ship_type).cloned()
     }
 
-    pub fn console_scene(&self) -> Option<Handle<Scene>> {
+    pub fn console_scene(&self) -> Option<Handle<WorldAsset>> {
         self.console_scene.clone()
     }
 

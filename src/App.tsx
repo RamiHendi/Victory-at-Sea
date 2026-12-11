@@ -490,40 +490,40 @@ export default function App() {
           TITLE SCREEN
          ===================================================================== */}
       {screen === 'title' && (
-        <div className="w-full h-full relative flex items-center justify-center md:justify-start overflow-hidden">
+        <div className="w-full h-full relative flex items-end md:items-center justify-center md:justify-start overflow-hidden">
           {/* Desktop 16:9 Artwork Backdrop */}
           <img
             src="/assets/artwork/backdrop-desktop.jpg"
             alt="Battleship: Victory at Sea naval fleet backdrop"
             referrerPolicy="no-referrer"
-            className="hidden md:block absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
+            className="hidden md:block absolute inset-0 w-full h-full object-cover object-[center_38%] select-none pointer-events-none"
           />
-          {/* Mobile 9:16 Artwork Backdrop */}
+          {/* Mobile 9:16 Artwork Backdrop (shifted higher so metallic title sits cleanly above the Command Deck) */}
           <img
             src="/assets/artwork/backdrop-mobile.jpg"
             alt="Battleship: Victory at Sea portrait naval backdrop"
             referrerPolicy="no-referrer"
-            className="block md:hidden absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
+            className="block md:hidden absolute inset-x-0 -top-[11%] w-full h-[112%] object-cover object-[center_18%] select-none pointer-events-none"
           />
 
-          {/* Protective contrast vignette keeping right-side battleship & metallic title sharp */}
+          {/* Subtle contrast vignette keeping battleship, warships & metallic title sharp */}
           <div
             className="absolute inset-0 pointer-events-none hidden md:block"
             style={{
               background:
-                'linear-gradient(90deg, rgba(6,13,24,0.96) 0%, rgba(7,15,28,0.92) 27%, rgba(7,15,28,0.18) 42%, rgba(7,15,28,0.12) 100%)',
+                'linear-gradient(90deg, rgba(6,13,24,0.58) 0%, rgba(7,15,28,0.34) 30%, rgba(7,15,28,0.08) 48%, rgba(7,15,28,0.12) 100%)',
             }}
           />
           <div
             className="absolute inset-0 pointer-events-none md:hidden"
             style={{
               background:
-                'linear-gradient(180deg, rgba(6,13,24,0.18) 0%, rgba(6,13,24,0.88) 30%, rgba(6,13,24,0.9) 76%, rgba(6,13,24,0.35) 100%)',
+                'linear-gradient(180deg, rgba(6,13,24,0.04) 0%, rgba(6,13,24,0.06) 34%, rgba(6,13,24,0.42) 56%, rgba(6,13,24,0.62) 100%)',
             }}
           />
 
-          {/* Interactive Riveted Steel Command Dock (replaces painted menu region cleanly) */}
-          <div className="relative z-10 w-[min(350px,86vw)] md:ml-[3.5%] md:w-[min(365px,30vw)] mt-20 md:mt-0 naval-panel rounded-xl p-5 flex flex-col gap-3">
+          {/* Interactive Riveted Steel Command Dock */}
+          <div className="relative z-10 w-[min(350px,86vw)] md:ml-[3.5%] md:w-[min(365px,30vw)] mb-[18vh] sm:mb-[10vh] md:mb-0 naval-panel rounded-xl p-4 md:p-5 flex flex-col gap-2.5 md:gap-3">
             {/* Emblem + Edition Header */}
             <div className="flex items-center gap-3.5 pb-2 border-b border-slate-700/70">
               <img
@@ -537,7 +537,7 @@ export default function App() {
                   COMMAND DECK
                 </h1>
                 <p className="text-xs text-slate-300 mt-0.5 font-mono-tabular">
-                  Beta {APP_VERSION} · 3D Tabletop
+                  {APP_VERSION}
                 </p>
               </div>
             </div>
@@ -597,11 +597,11 @@ export default function App() {
          ===================================================================== */}
       {screen === 'battle' && (
         <div className="w-full h-full relative flex items-center justify-center bg-[#050c16]">
-          {/* Viewport Container: Full 16:9 widescreen or crisp centered 9:16 portrait preview */}
+          {/* Viewport Container: Full edge-to-edge on phones, or centered 9:16 preview on desktop */}
           <div
             className={
               aspectMode === 'mobile_9_16'
-                ? 'relative h-[min(94vh,860px)] aspect-[9/16] max-w-[96vw] rounded-2xl border-2 border-slate-600/80 shadow-2xl overflow-hidden bg-[#071322]'
+                ? 'relative w-full h-full md:w-auto md:h-[min(94vh,860px)] md:aspect-[9/16] md:max-w-[96vw] md:rounded-2xl md:border-2 md:border-slate-600/80 md:shadow-2xl overflow-hidden bg-[#071322]'
                 : 'relative w-full h-full overflow-hidden bg-[#071322]'
             }
           >
@@ -623,7 +623,7 @@ export default function App() {
             />
 
             {/* Minimal Top HUD Bar (solid rgba, zero backdrop-blur over WebGL) */}
-            <header className="absolute top-3 inset-x-3 z-20 flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#091423]/92 border border-slate-700/70">
+            <header className="absolute top-[max(0.75rem,env(safe-area-inset-top))] inset-x-3 z-20 flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#091423]/92 border border-slate-700/70">
               {/* Left: Crest & Turn Phase */}
               <div className="flex items-center gap-3 min-w-0">
                 <img
@@ -721,7 +721,7 @@ export default function App() {
             />
 
             {/* Collapsible Unified Bottom Control Dock (Ultra-slim single row leaving rows I–J completely clear) */}
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 w-[min(980px,calc(100%-1rem))] flex flex-col items-center pointer-events-none">
+            <div className="absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-20 w-[min(980px,calc(100%-1rem))] flex flex-col items-center pointer-events-none">
               {/* Collapse / Expand Handle */}
               <button
                 type="button"
@@ -835,7 +835,7 @@ export default function App() {
                           </button>
                         </div>
 
-                        {/* 16:9 PC vs 9:16 Android Portrait Camera Framing Switcher */}
+                        {/* 16:9 PC vs 9:16 Android Portrait Camera Framing Switcher (desktop preview only) */}
                         <button
                           type="button"
                           onClick={() =>
@@ -843,7 +843,7 @@ export default function App() {
                               m === 'pc_16_9' ? 'mobile_9_16' : 'pc_16_9'
                             )
                           }
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 whitespace-nowrap"
+                          className="hidden md:flex px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 items-center gap-1.5 whitespace-nowrap"
                           title="Switch between 16:9 PC Landscape and 9:16 Android Portrait camera framing"
                         >
                           {aspectMode === 'pc_16_9' ? (

@@ -10,8 +10,10 @@ mod particles;
 
 use asset_loader::{AssetOverridePlugin, ModelOverrideRegistry};
 use audio::{NavalAudioBank, NavalAudioPlugin, NavalSfxKind, PlayNavalSfxEvent};
+use bevy::ecs::system::NonSendMarker;
 use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowResolution};
+use bevy::winit::WINIT_WINDOWS;
 use camera::{CameraPreset, MainTabletopCamera, TabletopCameraPlugin, TabletopCameraRig};
 use console_3d::{
     animate_live_ship_rotations, init_tabletop_palette, lower_cell_world_pos,
@@ -194,7 +196,7 @@ fn main() {
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
                 title: format!(
-                    "Battleship: Victory at Sea (v{}) — 16:9 Tabletop Edition",
+                    "Battleship: Victory at Sea (v{})",
                     game_core::VERSION
                 ),
                 resolution: WindowResolution::new(1280, 720),
@@ -213,7 +215,7 @@ fn main() {
         ))
         .init_resource::<GameSession>()
         .init_resource::<NetworkBridge>()
-        .add_systems(Startup, init_tabletop_palette)
+        .add_systems(Startup, (set_window_icon, init_tabletop_palette))
         .add_systems(
             Update,
             (
@@ -229,6 +231,19 @@ fn main() {
                 .chain(),
         )
         .run();
+}
+
+const APP_ICON_RGBA: &[u8] = include_bytes!("../assets/icon_64.rgba");
+
+fn set_window_icon(_main_thread: NonSendMarker) {
+    let Ok(icon) = winit::window::Icon::from_rgba(APP_ICON_RGBA.to_vec(), 64, 64) else {
+        return;
+    };
+    WINIT_WINDOWS.with_borrow(|winit_windows| {
+        for window in winit_windows.windows.values() {
+            window.set_window_icon(Some(icon.clone()));
+        }
+    });
 }
 
 #[allow(clippy::too_many_arguments)]

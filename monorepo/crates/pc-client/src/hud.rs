@@ -1,7 +1,9 @@
 use crate::audio::NavalAudioBank;
 use crate::camera::TabletopCameraRig;
 use crate::net::NetworkBridge;
+use bevy::picking::prelude::{PointerButton, PointerClick};
 use bevy::prelude::*;
+use bevy::text::FontSize;
 use game_core::{
     AiDifficulty, GameMode, GamePhase, Orientation, PlayerColor, PlayerId, ShipPlacement, ShipType,
     ShotResult, TOTAL_FLEET_SHIPS,
@@ -130,9 +132,6 @@ impl Default for HudViewModel {
     }
 }
 
-#[derive(Component, Clone, Copy)]
-struct HudButtonAction(HudActionEvent);
-
 #[derive(Component)]
 struct HeaderStatusText;
 
@@ -195,7 +194,6 @@ impl Plugin for TabletopHudPlugin {
             .add_systems(
                 Update,
                 (
-                    handle_hud_button_clicks,
                     sync_hud_top_bar,
                     sync_hud_bottom_dock,
                     tick_ship_hit_banner,
@@ -245,7 +243,7 @@ fn spawn_hud_layout(mut commands: Commands) {
                     left.spawn((
                         Text::new("BATTLESHIP: VICTORY AT SEA  v1.0.0-beta"),
                         TextFont {
-                            font_size: 16.0,
+                            font_size: FontSize::Px(16.0),
                             ..default()
                         },
                         TextColor(Color::srgb(0.98, 0.82, 0.36)),
@@ -254,7 +252,7 @@ fn spawn_hud_layout(mut commands: Commands) {
                         HeaderStatusText,
                         Text::new("FLEET DEPLOYMENT · PLACE ALL 5 WARSHIPS"),
                         TextFont {
-                            font_size: 12.0,
+                            font_size: FontSize::Px(12.0),
                             ..default()
                         },
                         TextColor(Color::srgb(0.80, 0.88, 0.96)),
@@ -328,7 +326,7 @@ fn spawn_hud_layout(mut commands: Commands) {
                     HitOverlayTitle,
                     Text::new("ENEMY CARRIER HIT!"),
                     TextFont {
-                        font_size: 28.0,
+                        font_size: FontSize::Px(28.0),
                         ..default()
                     },
                     TextColor(Color::srgb(1.0, 0.92, 0.72)),
@@ -337,7 +335,7 @@ fn spawn_hud_layout(mut commands: Commands) {
                     HitOverlaySubtitle,
                     Text::new("A1 · DIRECT ORDNANCE IMPACT"),
                     TextFont {
-                        font_size: 13.0,
+                        font_size: FontSize::Px(13.0),
                         ..default()
                     },
                     TextColor(Color::srgb(0.98, 0.70, 0.62)),
@@ -358,7 +356,7 @@ fn spawn_hud_layout(mut commands: Commands) {
                     NetStatusText,
                     Text::new("Offline · Single Player"),
                     TextFont {
-                        font_size: 11.0,
+                        font_size: FontSize::Px(11.0),
                         ..default()
                     },
                     TextColor(Color::srgb(0.62, 0.74, 0.88)),
@@ -392,11 +390,10 @@ fn spawn_hud_layout(mut commands: Commands) {
                         })
                         .with_children(|strip| {
                             for ship in ShipType::ALL {
+                                let action = HudActionEvent::SelectShip(ship);
                                 strip
                                     .spawn((
-                                        Button,
                                         ShipCardVisual(ship),
-                                        HudButtonAction(HudActionEvent::SelectShip(ship)),
                                         Node {
                                             flex_direction: FlexDirection::Column,
                                             align_items: AlignItems::Center,
@@ -409,6 +406,15 @@ fn spawn_hud_layout(mut commands: Commands) {
                                         BackgroundColor(Color::srgba(0.08, 0.14, 0.24, 0.95)),
                                         BorderColor::all(Color::srgba(0.28, 0.42, 0.62, 0.6)),
                                     ))
+                                    .observe(
+                                        move |mut click: On<PointerClick>,
+                                              mut out: MessageWriter<HudActionEvent>| {
+                                            if click.button == PointerButton::Primary {
+                                                out.write(action);
+                                                click.propagate(false);
+                                            }
+                                        },
+                                    )
                                     .with_children(|card| {
                                         // Miniature segmented hull piece preview
                                         card.spawn(Node {
@@ -436,7 +442,7 @@ fn spawn_hud_layout(mut commands: Commands) {
                                                 ship.length()
                                             )),
                                             TextFont {
-                                                font_size: 11.0,
+                                                font_size: FontSize::Px(11.0),
                                                 ..default()
                                             },
                                             TextColor(Color::srgb(0.90, 0.94, 0.98)),
@@ -506,16 +512,14 @@ fn spawn_hud_layout(mut commands: Commands) {
                             PegCounterText,
                             Text::new("PEGS PLACED: 0 / 2  ·  CLICK RADAR CELLS TO AIM OR UNDO"),
                             TextFont {
-                                font_size: 13.0,
+                                font_size: FontSize::Px(13.0),
                                 ..default()
                             },
                             TextColor(Color::srgb(0.92, 0.95, 0.99)),
                         ));
                         battle
                             .spawn((
-                                Button,
                                 ConfirmTurnBtn,
-                                HudButtonAction(HudActionEvent::ConfirmEndTurn),
                                 Node {
                                     padding: UiRect::axes(Val::Px(18.0), Val::Px(8.0)),
                                     border: UiRect::all(Val::Px(1.5)),
@@ -525,11 +529,20 @@ fn spawn_hud_layout(mut commands: Commands) {
                                 BackgroundColor(Color::srgb(0.84, 0.48, 0.10)),
                                 BorderColor::all(Color::srgb(1.0, 0.80, 0.38)),
                             ))
+                            .observe(
+                                |mut click: On<PointerClick>,
+                                 mut out: MessageWriter<HudActionEvent>| {
+                                    if click.button == PointerButton::Primary {
+                                        out.write(HudActionEvent::ConfirmEndTurn);
+                                        click.propagate(false);
+                                    }
+                                },
+                            )
                             .with_children(|btn| {
                                 btn.spawn((
                                     Text::new("CONFIRM / END TURN"),
                                     TextFont {
-                                        font_size: 13.0,
+                                        font_size: FontSize::Px(13.0),
                                         ..default()
                                     },
                                     TextColor(Color::WHITE),
@@ -548,8 +561,6 @@ fn spawn_small_btn<M: Component>(
 ) {
     parent
         .spawn((
-            Button,
-            HudButtonAction(action),
             Node {
                 padding: UiRect::axes(Val::Px(9.0), Val::Px(5.0)),
                 border: UiRect::all(Val::Px(1.0)),
@@ -559,11 +570,19 @@ fn spawn_small_btn<M: Component>(
             BackgroundColor(Color::srgba(0.11, 0.18, 0.29, 0.95)),
             BorderColor::all(Color::srgba(0.35, 0.50, 0.70, 0.55)),
         ))
+        .observe(
+            move |mut click: On<PointerClick>, mut out: MessageWriter<HudActionEvent>| {
+                if click.button == PointerButton::Primary {
+                    out.write(action);
+                    click.propagate(false);
+                }
+            },
+        )
         .with_children(|b| {
             let mut text_cmd = b.spawn((
                 Text::new(label),
                 TextFont {
-                    font_size: 11.0,
+                    font_size: FontSize::Px(11.0),
                     ..default()
                 },
                 TextColor(Color::srgb(0.90, 0.95, 1.0)),
@@ -583,8 +602,6 @@ fn spawn_action_btn<M: Component>(
 ) {
     parent
         .spawn((
-            Button,
-            HudButtonAction(action),
             Node {
                 padding: UiRect::axes(Val::Px(14.0), Val::Px(6.0)),
                 border: UiRect::all(Val::Px(1.0)),
@@ -594,11 +611,19 @@ fn spawn_action_btn<M: Component>(
             BackgroundColor(bg),
             BorderColor::all(Color::srgba(0.75, 0.86, 0.98, 0.45)),
         ))
+        .observe(
+            move |mut click: On<PointerClick>, mut out: MessageWriter<HudActionEvent>| {
+                if click.button == PointerButton::Primary {
+                    out.write(action);
+                    click.propagate(false);
+                }
+            },
+        )
         .with_children(|b| {
             let mut text_cmd = b.spawn((
                 Text::new(label),
                 TextFont {
-                    font_size: 12.0,
+                    font_size: FontSize::Px(12.0),
                     ..default()
                 },
                 TextColor(Color::WHITE),
@@ -607,17 +632,6 @@ fn spawn_action_btn<M: Component>(
                 text_cmd.insert(m);
             }
         });
-}
-
-fn handle_hud_button_clicks(
-    interaction_q: Query<(&Interaction, &HudButtonAction), Changed<Interaction>>,
-    mut out: MessageWriter<HudActionEvent>,
-) {
-    for (interaction, action) in &interaction_q {
-        if *interaction == Interaction::Pressed {
-            out.write(action.0);
-        }
-    }
 }
 
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]

@@ -7,6 +7,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 description = "Battleship: Victory at Sea — Native 16:9 3D PC tabletop client built with Bevy 0.20"
+build = "build.rs"
 
 [[bin]]
 name = "victory-at-sea-pc"
@@ -15,6 +16,7 @@ path = "src/main.rs"
 [dependencies]
 game-core = { workspace = true }
 bevy = { workspace = true }
+winit = { version = "0.30", default-features = false }
 rand = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -26,3 +28,6 @@ futures-util = { workspace = true }
 mdns-sd = { workspace = true }
 btleplug = { workspace = true }
 uuid = { workspace = true }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"

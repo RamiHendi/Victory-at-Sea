@@ -125,7 +125,7 @@ fn spawn_camera_and_lights(mut commands: Commands, rig: Res<TabletopCameraRig>) 
         DirectionalLight {
             color: Color::srgb(1.0, 0.98, 0.95),
             illuminance: 13_500.0,
-            shadows_enabled: true,
+            shadow_maps_enabled: true,
             ..default()
         },
         Transform::from_xyz(-9.0, 14.0, 4.5).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y),
@@ -137,7 +137,7 @@ fn spawn_camera_and_lights(mut commands: Commands, rig: Res<TabletopCameraRig>) 
         DirectionalLight {
             color: Color::srgb(0.82, 0.90, 1.0),
             illuminance: 4_800.0,
-            shadows_enabled: false,
+            shadow_maps_enabled: false,
             ..default()
         },
         Transform::from_xyz(10.5, 9.0, 5.5).looking_at(Vec3::new(0.0, 1.5, -1.0), Vec3::Y),
@@ -149,7 +149,7 @@ fn spawn_camera_and_lights(mut commands: Commands, rig: Res<TabletopCameraRig>) 
         DirectionalLight {
             color: Color::srgb(0.75, 0.88, 1.0),
             illuminance: 3_600.0,
-            shadows_enabled: false,
+            shadow_maps_enabled: false,
             ..default()
         },
         Transform::from_xyz(2.5, 8.0, -12.0).looking_at(Vec3::new(0.0, 2.0, 0.0), Vec3::Y),

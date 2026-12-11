@@ -34,10 +34,11 @@ monorepo/android-client/**/*.class
 monorepo/android-client/**/*.jks
 monorepo/android-client/**/*.keystore
 
-# Generated UniFFI native libraries & Kotlin bindings
+# Generated UniFFI native libraries, Kotlin bindings & bundled web assets
 monorepo/android-client/app/src/main/jniLibs/
 monorepo/android-client/app/src/main/java/uniffi/
 monorepo/android-client/app/src/main/java/com/victoryatsea/uniffi/generated/
+monorepo/android-client/app/src/main/assets/
 
 # ==============================================================================
 # IDEs & OS

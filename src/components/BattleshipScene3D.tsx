@@ -299,6 +299,8 @@ export const BattleshipScene3D: React.FC<BattleshipScene3DProps> = ({
     renderer.toneMappingExposure = initialTheme.exposure;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.touchAction = 'none';
+    renderer.domElement.style.userSelect = 'none';
     container.appendChild(renderer.domElement);
 
     // Studio RoomEnvironment IBL for realistic clearcoat plastic & steel gun-barrel reflections
@@ -1036,6 +1038,10 @@ export const BattleshipScene3D: React.FC<BattleshipScene3DProps> = ({
 
     function onPointerDown(e: PointerEvent) {
       pointerDownPos = { x: e.clientX, y: e.clientY };
+      if (e.pointerType === 'touch') {
+        lastHoverTs = 0;
+        onPointerMove(e);
+      }
     }
 
     function onPointerMove(e: PointerEvent) {
@@ -1105,9 +1111,10 @@ export const BattleshipScene3D: React.FC<BattleshipScene3DProps> = ({
     }
 
     function onPointerUp(e: PointerEvent) {
-      if (e.button !== 0) return;
+      if (e.pointerType !== 'touch' && e.button !== 0) return;
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 10) return;
+      const maxMove = e.pointerType === 'touch' ? 28 : 10;
+      if (dist > maxMove) return;
       const hit = getHitCell(e.clientX, e.clientY);
       if (!hit) return;
 
